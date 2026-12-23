@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2027 年 1 月聚餐投票</title>
+    <style>
+        :root {
+            --bg: #1e1e1e;
+            --card: #2c2c2c;
+            --card-hover: #383838;
+            --text: #f5f5f5;
+            --muted: #a3a3a3;
+            --accent: #0d99ff;
+            --accent-soft: rgba(13, 153, 255, 0.22);
+            --weekend: #ff7b7b;
+            --hot: #22c55e;
+            --border: #404040;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px 14px 48px;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+        }
+
+        h1 {
+            font-size: 1.35rem;
+            margin: 0 0 6px;
+            letter-spacing: 0.02em;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin: 0 0 18px;
+            line-height: 1.45;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 11px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        .month-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            text-align: center;
+            color: var(--text);
+        }
+
+        .weekdays,
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+
+        .weekdays {
+            margin-bottom: 6px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .weekdays .wknd {
+            color: var(--weekend);
+            font-weight: 600;
+        }
+
+        .day {
+            aspect-ratio: 1 / 1.08;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #252525;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+            position: relative;
+            padding: 4px 2px;
+        }
+
+        .day:active {
+            transform: scale(0.95);
+        }
+
+        .day.empty {
+            background: transparent;
+            border: none;
+            cursor: default;
+        }
+
+        .day .num {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .day.weekend .num {
+            color: var(--weekend);
+        }
+
+        .day .count {
+            font-size: 0.68rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .day.selected {
+            background: var(--accent-soft);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent) inset;
+        }
+
+        .day.selected .num {
+            color: #fff;
+        }
+
+        .day.hot::after {
+            content: "🔥";
+            position: absolute;
+            top: 2px;
+            right: 3px;
+            font-size: 0.62rem;
+        }
+
+        .btn {
+            width: 100%;
+            margin-top: 14px;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: var(--hot);
+            min-height: 1.2em;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin: 0 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .pill {
+            background: #363636;
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 8px 0;
+            border-bottom: 1px solid #383838;
+            font-size: 0.88rem;
+            gap: 10px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-date {
+            font-weight: 600;
+            white-space: nowrap;
+            color: #e5e5e5;
+        }
+
+        .detail-names {
+            color: var(--muted);
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        .legend {
+            display: flex;
+            gap: 12px;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 10px;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>甲奔</h1>
+        <p class="subtitle">名稱（要修改日期用同樣名稱改即可）。</p>
+
+        <div class="panel">
+            <label for="nickname">名稱</label>
+            <input type="text" id="nickname" placeholder="" />
+        </div>
+
+        <div class="panel">
+            <div class="month-title">2027 1月</div>
+            <div class="weekdays">
+                <div class="wknd">日</div>
+                <div>一</div>
+                <div>二</div>
+                <div>三</div>
+                <div>四</div>
+                <div>五</div>
+                <div class="wknd">六</div>
+            </div>
+            <div class="calendar" id="calendar"></div>
+            <div class="legend">
+                <span>藍框 = 你選的</span>
+                <span>🔥 = 目前最多人有空</span>
+            </div>
+            <button class="btn" id="submitBtn">送出投票</button>
+            <div class="status" id="statusMsg"></div>
+        </div>
+
+        <div class="panel">
+            <div class="section-title">
+                <span>已投票名單</span>
+                <span id="voterCount" style="color: var(--muted); font-size: 0.8rem;">0 人</span>
+            </div>
+            <div class="pill-list" id="voterList">
+                <span style="color: var(--muted); font-size: 0.85rem;">載入中...</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="section-title">
+                <span>最多人有空的日期</span>
+            </div>
+            <div id="topDates">
+                <span style="color: var(--muted); font-size: 0.85rem;">尚無投票紀錄</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 請將下方網址換成你在步驟 1 拿到的 Google Apps Script 網址
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwATvPv2H06KNqQm1_XeU77Es5RbmPjPVnJGiiGn1Lwf2A13_PZFK-yabi_Wq93HgbyYQ/exec';
+
+        // 2027 年 1 月 1 日是星期五（週一為第 0 格，所以前面空 4 格）
+        const YEAR = 2027;
+        const MONTH = 1;
+        const FIRST_DAY_OFFSET = 5;
+        const DAYS_IN_MONTH = 31;
+
+        const selectedDates = new Set();
+        let allVotes = []; // [{ name, dates: ['2027-01-01', ...] }]
+
+        const calendarEl = document.getElementById('calendar');
+        const nicknameEl = document.getElementById('nickname');
+        const submitBtn = document.getElementById('submitBtn');
+        const statusMsg = document.getElementById('statusMsg');
+        const voterListEl = document.getElementById('voterList');
+        const voterCountEl = document.getElementById('voterCount');
+        const topDatesEl = document.getElementById('topDates');
+
+        function formatDateKey(day) {
+            return `${YEAR}-${String(MONTH).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function getDateCounts() {
+            const map = {};
+            for (const vote of allVotes) {
+                for (const d of vote.dates) {
+                    if (!map[d]) map[d] = [];
+                    map[d].push(vote.name);
+                }
+            }
+            return map;
+        }
+
+        function renderCalendar() {
+            calendarEl.innerHTML = '';
+            const dateCounts = getDateCounts();
+            let maxCount = 0;
+            Object.values(dateCounts).forEach(arr => {
+                if (arr.length > maxCount) maxCount = arr.length;
+            });
+
+            for (let i = 0; i < FIRST_DAY_OFFSET; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'day empty';
+                calendarEl.appendChild(empty);
+            }
+
+            for (let day = 1; day <= DAYS_IN_MONTH; day++) {
+                const key = formatDateKey(day);
+                const col = (FIRST_DAY_OFFSET + day - 1) % 7; // 0=一 ... 4=五, 5=六, 6=日
+                const isWeekend = col === 0 || col === 6;
+                const count = dateCounts[key] ? dateCounts[key].length : 0;
+
+                const cell = document.createElement('div');
+                cell.className = 'day';
+                if (isWeekend) cell.classList.add('weekend');
+                if (selectedDates.has(key)) cell.classList.add('selected');
+                if (maxCount > 0 && count === maxCount) cell.classList.add('hot');
+
+                cell.innerHTML = `<div class="num">${day}</div><div class="count">${count > 0 ? count + '人' : '&nbsp;'}</div>`;
+
+                cell.addEventListener('click', () => {
+                    if (selectedDates.has(key)) {
+                        selectedDates.delete(key);
+                    } else {
+                        selectedDates.add(key);
+                    }
+                    renderCalendar();
+                });
+
+                calendarEl.appendChild(cell);
+            }
+        }
+
+        function renderSummary() {
+            voterCountEl.textContent = `${allVotes.length} 人`;
+            if (allVotes.length === 0) {
+                voterListEl.innerHTML = '<span style="color: var(--muted); font-size: 0.85rem;">目前還沒有人投票</span>';
+                topDatesEl.innerHTML = '<span style="color: var(--muted); font-size: 0.85rem;">尚無投票紀錄</span>';
+                return;
+            }
+
+            voterListEl.innerHTML = allVotes
+                .map(v => `<span class="pill">${v.name}</span>`)
+                .join('');
+
+            const dateCounts = getDateCounts();
+            const sorted = Object.entries(dateCounts)
+                .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+                .slice(0, 8);
+
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            topDatesEl.innerHTML = sorted.map(([key, names]) => {
+                const dObj = new Date(key + 'T00:00:00');
+                const label = `${dObj.getMonth() + 1}/${dObj.getDate()} (${weekdays[dObj.getDay()]})`;
+                return `
+          <div class="detail-row">
+            <div class="detail-date">${label} · ${names.length}人</div>
+            <div class="detail-names">${names.join('、')}</div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        async function loadVotes() {
+            if (!API_URL || API_URL.includes('請貼上')) {
+                statusMsg.style.color = '#fbbf24';
+                statusMsg.textContent = '目前為預覽模式，尚未串接 Google 試算表網址';
+                voterListEl.innerHTML = '<span style="color: var(--muted); font-size: 0.85rem;">接上網址後會自動顯示名單</span>';
+                renderCalendar();
+                return;
+            }
+
+            try {
+                const res = await fetch(API_URL);
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    allVotes = data.votes || [];
+                    renderCalendar();
+                    renderSummary();
+                }
+            } catch (err) {
+                statusMsg.style.color = '#ff7b7b';
+                statusMsg.textContent = '讀取資料失敗，請檢查 API 網址或網路狀態';
+            }
+        }
+
+        submitBtn.addEventListener('click', async () => {
+            const name = nicknameEl.value.trim();
+            if (!name) {
+                statusMsg.style.color = '#ff7b7b';
+                statusMsg.textContent = '請先輸入你的暱稱喔！';
+                nicknameEl.focus();
+                return;
+            }
+            if (selectedDates.size === 0) {
+                statusMsg.style.color = '#ff7b7b';
+                statusMsg.textContent = '請至少選擇一天！';
+                return;
+            }
+
+            const datesArr = Array.from(selectedDates).sort();
+
+            if (!API_URL || API_URL.includes('請貼上')) {
+                // 預覽模式直接更新畫面
+                const existing = allVotes.find(v => v.name === name);
+                if (existing) existing.dates = datesArr;
+                else allVotes.push({ name, dates: datesArr });
+                renderCalendar();
+                renderSummary();
+                statusMsg.style.color = '#22c55e';
+                statusMsg.textContent = '預覽模式：已暫存於本機畫面';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            statusMsg.style.color = '#a3a3a3';
+            statusMsg.textContent = '送出中...';
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ name, dates: datesArr })
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    statusMsg.style.color = '#22c55e';
+                    statusMsg.textContent = '投票成功！已同步更新';
+                    await loadVotes();
+                } else {
+                    throw new Error(data.message || '送出失敗');
+                }
+            } catch (err) {
+                statusMsg.style.color = '#ff7b7b';
+                statusMsg.textContent = '送出失敗，請稍後再試';
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+
+        loadVotes();
+    </script>
+</body>
+
+</html>
